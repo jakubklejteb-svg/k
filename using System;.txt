@@ -1,0 +1,359 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
+Console.OutputEncoding = Encoding.UTF8;
+
+// ══════════════════════════════════════════════
+// 1. MATEMATYCZNE
+// ══════════════════════════════════════════════
+
+Console.WriteLine("=== 1. MATEMATYCZNE ===\n");
+
+// Silnia – iteracja i rekurencja | O(n)
+long SilniaIter(long n) { long w = 1; for (long i = 2; i <= n; i++) w *= i; return w; }
+long SilniaRek(long n) => n <= 1 ? 1 : n * SilniaRek(n - 1);
+Console.WriteLine($"Silnia(6) iter={SilniaIter(6)}, rek={SilniaRek(6)}   // O(n)");
+
+// NWD – algorytm Euklidesa | O(log min(a,b))
+long Nwd(long a, long b) { while (b != 0) { long t = b; b = a % b; a = t; } return a; }
+Console.WriteLine($"NWD(48,18)={Nwd(48, 18)}   // O(log min(a,b))");
+
+// NWW | O(log min(a,b))
+long Nww(long a, long b) => a / Nwd(a, b) * b;
+Console.WriteLine($"NWW(4,6)={Nww(4, 6)}   // O(log min(a,b))");
+
+// Liczba pierwsza | O(√n)
+bool CzyPierwsza(long n)
+{
+    if (n < 2) return false;
+    for (long i = 2; i * i <= n; i++) if (n % i == 0) return false;
+    return true;
+}
+Console.WriteLine($"CzyPierwsza(17)={CzyPierwsza(17)}, (18)={CzyPierwsza(18)}   // O(√n)");
+
+// Fibonacci – iteracja i rekurencja
+IEnumerable<long> FibIter(int n) { long a=0,b=1; for(int i=0;i<n;i++){yield return a;(a,b)=(b,a+b);} }
+long FibRek(int n) => n <= 1 ? n : FibRek(n-1) + FibRek(n-2);
+Console.WriteLine($"Fibonacci(8) iter: {string.Join(", ", FibIter(8))}   // O(n)");
+Console.WriteLine($"Fibonacci(7) rek:  {FibRek(7)}   // O(2^n)");
+
+// Suma cyfr | O(log n)
+long SumaCyfr(long n) { long s=0; n=Math.Abs(n); while(n>0){s+=n%10;n/=10;} return s; }
+Console.WriteLine($"SumaCyfr(12345)={SumaCyfr(12345)}   // O(log n)");
+
+// Suma parzystych 1..n | O(n)
+long SumaParzystych(long n) { long s=0; for(long i=2;i<=n;i+=2) s+=i; return s; }
+Console.WriteLine($"SumaParzystych(10)={SumaParzystych(10)}   // O(n)");
+
+// Liczba doskonała | O(√n)
+bool CzyDoskonala(long n)
+{
+    if (n < 2) return false;
+    long s = 1;
+    for (long i = 2; i*i <= n; i++) if (n%i==0) { s+=i; if(i!=n/i) s+=n/i; }
+    return s == n;
+}
+Console.WriteLine($"CzyDoskonala(6)={CzyDoskonala(6)}, (28)={CzyDoskonala(28)}   // O(√n)");
+
+// Rozkład na czynniki pierwsze | O(√n)
+List<long> CzynnikiPierwsze(long n)
+{
+    var w = new List<long>();
+    for (long d=2; d*d<=n; d++) while(n%d==0){w.Add(d);n/=d;}
+    if (n>1) w.Add(n);
+    return w;
+}
+Console.WriteLine($"Czynniki(360)={string.Join("x", CzynnikiPierwsze(360))}   // O(√n)");
+
+// Liczba Armstronga | O(d), d=liczba cyfr
+bool CzyArmstrong(long n)
+{
+    string s = n.ToString(); int d=s.Length;
+    return s.Sum(c => (long)Math.Pow(c-'0', d)) == n;
+}
+Console.WriteLine($"Armstrong(153)={CzyArmstrong(153)}, (10)={CzyArmstrong(10)}   // O(d)");
+
+
+// ══════════════════════════════════════════════
+// 2. TABLICE
+// ══════════════════════════════════════════════
+
+Console.WriteLine("\n=== 2. TABLICE ===\n");
+int[] tab = { 3, 7, 1, 9, 4, 6, 2, 8, 5, 5 };
+Console.WriteLine($"Tablica: [{string.Join(", ", tab)}]");
+
+// Min / Max | O(n)
+Console.WriteLine($"Min={tab.Min()}, Max={tab.Max()}   // O(n)");
+
+// Suma | O(n)
+Console.WriteLine($"Suma={tab.Sum()}   // O(n)");
+
+// Srednia | O(n)
+Console.WriteLine($"Srednia={tab.Average():F1}   // O(n)");
+
+// Odwrocenie | O(n)
+Console.WriteLine($"Odwrocona=[{string.Join(", ", tab.Reverse())}]   // O(n)");
+
+// Liczba wystapien | O(n)
+Console.WriteLine($"Wystapien '5'={tab.Count(x => x==5)}   // O(n)");
+
+// Obrot o k pozycji | O(n)
+int k = 3;
+var rotL = tab.Skip(k).Concat(tab.Take(k)).ToArray();
+var rotR = tab.Skip(tab.Length-k).Concat(tab.Take(tab.Length-k)).ToArray();
+Console.WriteLine($"Obrot lewo  o {k}=[{string.Join(", ", rotL)}]   // O(n)");
+Console.WriteLine($"Obrot prawo o {k}=[{string.Join(", ", rotR)}]   // O(n)");
+
+// Monotoniczna | O(n)
+bool CzyMonotoniczna(int[] a)
+{
+    bool ros=true, mal=true;
+    for (int i=1;i<a.Length;i++) { if(a[i]<a[i-1])ros=false; if(a[i]>a[i-1])mal=false; }
+    return ros||mal;
+}
+Console.WriteLine($"Monotoniczna([1,2,3,4])={CzyMonotoniczna(new[]{1,2,3,4})}, tab={CzyMonotoniczna(tab)}   // O(n)");
+
+// Sumy par | O(n)
+var sumyPar = Enumerable.Range(0, tab.Length/2).Select(i => tab[2*i]+tab[2*i+1]).ToList();
+Console.WriteLine($"Sumy par={string.Join(", ", sumyPar)}   // O(n)");
+
+// Parzyste / nieparzyste | O(n)
+Console.WriteLine($"Parzyste=[{string.Join(", ", tab.Where(x=>x%2==0))}]   // O(n)");
+Console.WriteLine($"Nieparzyste=[{string.Join(", ", tab.Where(x=>x%2!=0))}]");
+
+// Powtarzajace sie elementy | O(n^2) i O(n)
+var powN2 = tab.Where((x,i) => tab.Take(i).Contains(x) || tab.Skip(i+1).Contains(x)).Distinct().ToList();
+var powHash = tab.GroupBy(x=>x).Where(g=>g.Count()>1).Select(g=>g.Key).ToList();
+Console.WriteLine($"Powtarzajace O(n^2)=[{string.Join(", ", powN2)}]");
+Console.WriteLine($"Powtarzajace O(n) HashSet=[{string.Join(", ", powHash)}]");
+
+
+// ══════════════════════════════════════════════
+// 3. SORTOWANIA
+// ══════════════════════════════════════════════
+
+Console.WriteLine("\n=== 3. SORTOWANIA ===\n");
+int[] dane = { 64, 34, 25, 12, 22, 11, 90 };
+Console.WriteLine($"Dane: [{string.Join(", ", dane)}]");
+
+// Bubble Sort | O(n^2) pesym. / O(n) optym.
+int[] BubbleSort(int[] a)
+{
+    a = (int[])a.Clone();
+    for (int i=0;i<a.Length-1;i++) {
+        bool swap=false;
+        for (int j=0;j<a.Length-i-1;j++) if(a[j]>a[j+1]){(a[j],a[j+1])=(a[j+1],a[j]);swap=true;}
+        if (!swap) break;
+    }
+    return a;
+}
+Console.WriteLine($"Bubble Sort:    [{string.Join(", ", BubbleSort(dane))}]   // O(n^2) pesym. | O(n) optym.");
+
+// Insertion Sort | O(n^2) pesym. / O(n) optym.
+int[] InsertionSort(int[] a)
+{
+    a = (int[])a.Clone();
+    for (int i=1;i<a.Length;i++) { int key=a[i],j=i-1; while(j>=0&&a[j]>key){a[j+1]=a[j];j--;} a[j+1]=key; }
+    return a;
+}
+Console.WriteLine($"Insertion Sort: [{string.Join(", ", InsertionSort(dane))}]   // O(n^2) pesym. | O(n) optym.");
+
+// Selection Sort | O(n^2) zawsze
+int[] SelectionSort(int[] a)
+{
+    a = (int[])a.Clone();
+    for (int i=0;i<a.Length-1;i++) { int m=i; for(int j=i+1;j<a.Length;j++) if(a[j]<a[m])m=j; (a[i],a[m])=(a[m],a[i]); }
+    return a;
+}
+Console.WriteLine($"Selection Sort: [{string.Join(", ", SelectionSort(dane))}]   // O(n^2) zawsze");
+
+// Merge Sort | O(n log n) zawsze
+int[] Merge(int[] L, int[] R) { var w=new int[L.Length+R.Length]; int i=0,j=0,kk=0; while(i<L.Length&&j<R.Length) w[kk++]=L[i]<=R[j]?L[i++]:R[j++]; while(i<L.Length)w[kk++]=L[i++]; while(j<R.Length)w[kk++]=R[j++]; return w; }
+int[] MergeSort(int[] a) { if(a.Length<=1)return a; int m=a.Length/2; return Merge(MergeSort(a[..m]),MergeSort(a[m..])); }
+Console.WriteLine($"Merge Sort:     [{string.Join(", ", MergeSort(dane))}]   // O(n log n) zawsze");
+
+// Quick Sort | O(n log n) sr. / O(n^2) pesym.
+void QuickSort(int[] a, int lo, int hi)
+{
+    if (lo>=hi) return;
+    int pivot=a[hi], i=lo-1;
+    for (int j=lo;j<hi;j++) if(a[j]<=pivot){i++;(a[i],a[j])=(a[j],a[i]);}
+    (a[i+1],a[hi])=(a[hi],a[i+1]);
+    int p=i+1; QuickSort(a,lo,p-1); QuickSort(a,p+1,hi);
+}
+int[] qs = (int[])dane.Clone(); QuickSort(qs,0,qs.Length-1);
+Console.WriteLine($"Quick Sort:     [{string.Join(", ", qs)}]   // O(n log n) sr. | O(n^2) pesym.");
+
+// Malejaco
+int[] desc = (int[])dane.Clone(); Array.Sort(desc); Array.Reverse(desc);
+Console.WriteLine($"Malejaco:       [{string.Join(", ", desc)}]");
+
+// Bucket Sort (0-99) | O(n+k)
+int[] BucketSort(int[] a) { var b=new int[100]; foreach(var x in a)b[x]++; return b.SelectMany((c,i)=>Enumerable.Repeat(i,c)).ToArray(); }
+int[] bkt = { 72, 11, 45, 89, 3, 56 };
+Console.WriteLine($"Bucket Sort:    [{string.Join(", ", BucketSort(bkt))}]   // O(n+k)");
+
+// Counting Sort | O(n+k)
+int[] CountingSort(int[] a) { int max=a.Max(); var c=new int[max+1]; foreach(var x in a)c[x]++; return c.SelectMany((cnt,i)=>Enumerable.Repeat(i,cnt)).ToArray(); }
+int[] cnt = { 4, 2, 2, 8, 3, 3, 1 };
+Console.WriteLine($"Counting Sort:  [{string.Join(", ", CountingSort(cnt))}]   // O(n+k)");
+
+
+// ══════════════════════════════════════════════
+// 4. WYSZUKIWANIE
+// ══════════════════════════════════════════════
+
+Console.WriteLine("\n=== 4. WYSZUKIWANIE ===\n");
+int[] posort = { 2, 5, 8, 12, 16, 23, 38, 56, 72, 91 };
+Console.WriteLine($"Tablica: [{string.Join(", ", posort)}]");
+
+// Liniowe | O(n)
+int Liniowe(int[] a, int x) { for(int i=0;i<a.Length;i++) if(a[i]==x)return i; return -1; }
+Console.WriteLine($"Liniowe(38)=idx {Liniowe(posort,38)}, (99)=idx {Liniowe(posort,99)}   // O(n)");
+
+// Binarne | O(log n)
+int Binarne(int[] a, int x) { int lo=0,hi=a.Length-1; while(lo<=hi){int m=(lo+hi)/2; if(a[m]==x)return m; else if(a[m]<x)lo=m+1; else hi=m-1;} return -1; }
+Console.WriteLine($"Binarne(38)=idx {Binarne(posort,38)}, (99)=idx {Binarne(posort,99)}   // O(log n)");
+
+// Wszystkie indeksy | O(n)
+int[] zduplik = { 1, 5, 3, 5, 5, 7 };
+var indeksy = zduplik.Select((v,i)=>(v,i)).Where(t=>t.v==5).Select(t=>t.i).ToList();
+Console.WriteLine($"Indeksy '5' w [{string.Join(",",zduplik)}]=[{string.Join(",",indeksy)}]   // O(n)");
+
+// Czy istnieje | O(n)
+Console.WriteLine($"CzyIstnieje(16)={posort.Contains(16)}, (99)={posort.Contains(99)}   // O(n)");
+
+// Najblizszy wiekszy (binarne) | O(log n)
+int NajblizszyWiekszy(int[] a, int x) { int lo=0,hi=a.Length-1,wynik=-1; while(lo<=hi){int m=(lo+hi)/2; if(a[m]>x){wynik=a[m];hi=m-1;}else lo=m+1;} return wynik; }
+Console.WriteLine($"NajblizszyWiekszy(23)={NajblizszyWiekszy(posort,23)}   // O(log n)");
+
+
+// ══════════════════════════════════════════════
+// 5. GRAFY
+// ══════════════════════════════════════════════
+
+Console.WriteLine("\n=== 5. GRAFY ===\n");
+// Graf: 0->1, 0->2, 1->3, 2->3, 3->4, 1->4
+int V = 5;
+var graf = new List<int>[V];
+for (int i=0;i<V;i++) graf[i]=new();
+void DodajKrawedz(int u, int v) => graf[u].Add(v);
+DodajKrawedz(0,1); DodajKrawedz(0,2); DodajKrawedz(1,3); DodajKrawedz(2,3); DodajKrawedz(3,4); DodajKrawedz(1,4);
+
+// Macierz sasiedztwa
+int[,] mac = new int[V,V];
+for(int i=0;i<V;i++) foreach(var v in graf[i]) mac[i,v]=1;
+Console.Write("Macierz sasiedztwa:\n  ");
+for(int i=0;i<V;i++) Console.Write($" {i}");
+Console.WriteLine();
+for(int i=0;i<V;i++){Console.Write($"{i} ");for(int j=0;j<V;j++)Console.Write($" {mac[i,j]}");Console.WriteLine();}
+
+// Lista sasiedztwa
+Console.WriteLine("Lista sasiedztwa:");
+for(int i=0;i<V;i++) Console.WriteLine($"  {i}: [{string.Join(", ",graf[i])}]");
+
+// DFS | O(V+E)
+List<int> DFS(int start) { var odw=new bool[V]; var wynik=new List<int>(); void R(int u){odw[u]=true;wynik.Add(u);foreach(var s in graf[u])if(!odw[s])R(s);} R(start); return wynik; }
+Console.WriteLine($"DFS od 0: {string.Join("->",DFS(0))}   // O(V+E)");
+
+// BFS | O(V+E)
+List<int> BFS(int start) { var odw=new bool[V]; var q=new Queue<int>(); var wynik=new List<int>(); q.Enqueue(start);odw[start]=true; while(q.Count>0){int u=q.Dequeue();wynik.Add(u);foreach(var s in graf[u])if(!odw[s]){odw[s]=true;q.Enqueue(s);}} return wynik; }
+Console.WriteLine($"BFS od 0: {string.Join("->",BFS(0))}   // O(V+E)");
+
+// Bellman-Ford | O(V*E)
+var krawedzie = new[]{(0,1,4),(0,2,1),(2,1,2),(1,3,1),(2,3,5),(3,4,3)};
+int[] dist=new int[V]; Array.Fill(dist,int.MaxValue); dist[0]=0;
+for(int i=0;i<V-1;i++) foreach(var (u,vv,w) in krawedzie) if(dist[u]!=int.MaxValue&&dist[u]+w<dist[vv]) dist[vv]=dist[u]+w;
+Console.Write("Bellman-Ford od 0: ");
+for(int i=0;i<V;i++) Console.Write($"->({i}):{dist[i]} ");
+Console.WriteLine("   // O(V*E)");
+
+
+// ══════════════════════════════════════════════
+// 6. STRINGI
+// ══════════════════════════════════════════════
+
+Console.WriteLine("\n=== 6. STRINGI ===\n");
+string str = "Hello World 123!";
+Console.WriteLine($"Napis: \"{str}\"");
+
+// Samogloski | O(n)
+var samogloski = new HashSet<char>("aeiouAEIOU");
+Console.WriteLine($"Samogloski={str.Count(c=>samogloski.Contains(c))}   // O(n)");
+
+// Odwrocenie | O(n)
+Console.WriteLine($"Odwrocony=\"{new string(str.Reverse().ToArray())}\"   // O(n)");
+
+// Palindrom | O(n)
+bool CzyPalindrom(string t) { t=t.ToLower(); int l=0,r=t.Length-1; while(l<r)if(t[l++]!=t[r--])return false; return true; }
+Console.WriteLine($"Palindrom(\"racecar\")={CzyPalindrom("racecar")}, (\"hello\")={CzyPalindrom("hello")}   // O(n)");
+
+// Wspolny prefiks | O(min(n,m))
+string WspolnyPrefiks(string a, string b) { int i=0; while(i<a.Length&&i<b.Length&&a[i]==b[i])i++; return a[..i]; }
+Console.WriteLine($"Prefiks(\"flower\",\"flow\")=\"{WspolnyPrefiks("flower","flow")}\"   // O(min(n,m))");
+
+// Zliczanie slow | O(n)
+string tekst = "kot pies kot pies papuga kot";
+var zliczSlowa = tekst.Split(' ').GroupBy(x=>x).ToDictionary(g=>g.Key,g=>g.Count());
+Console.WriteLine($"Slowa: {string.Join(", ",zliczSlowa.Select(kv=>$"{kv.Key}:{kv.Value}x"))}   // O(n)");
+
+// Operacje na znakach | O(n)
+Console.WriteLine($"Bez spacji=\"{new string(str.Where(c=>!char.IsWhiteSpace(c)).ToArray())}\"");
+Console.WriteLine($"Wielkie=\"{str.ToUpper()}\", Male=\"{str.ToLower()}\"");
+Console.WriteLine($"TylkoCyfry(\"123\")={"123".All(char.IsDigit)}, (\"12a\")={"12a".All(char.IsDigit)}   // O(n)");
+
+// Liczby na slowa (do 12) | O(n)
+string[] slowaLiczb = {"","jeden","dwa","trzy","cztery","piec","szesc","siedem","osiem","dziewiec","dziesiec","jedenascie","dwanascie"};
+string ZamienLiczby(string t) => Regex.Replace(t,@"\d+",m=>{int n=int.Parse(m.Value);return n<slowaLiczb.Length?slowaLiczb[n]:m.Value;});
+Console.WriteLine($"Liczby->slowa: \"{ZamienLiczby("Mam 3 koty i 12 psow")}\"   // O(n)");
+
+// Znaki specjalne na '_' | O(n)
+Console.WriteLine($"Spec->'_': \"{Regex.Replace(str,@"[^a-zA-Z0-9\s]","_")}\"   // O(n)");
+
+
+// ══════════════════════════════════════════════
+// 7. REKURENCJA I KOMBINATORYKA
+// ══════════════════════════════════════════════
+
+Console.WriteLine("\n=== 7. REKURENCJA I KOMBINATORYKA ===\n");
+
+// Fibonacci rekurencja | O(2^n)
+long FibonacciRek(int n) => n<=1 ? n : FibonacciRek(n-1)+FibonacciRek(n-2);
+Console.WriteLine($"Fibonacci rek: {string.Join(", ",Enumerable.Range(0,10).Select(i=>FibonacciRek(i)))}   // O(2^n)");
+
+// Silnia rekurencja | O(n)
+long SilniaRek2(int n) => n<=1 ? 1 : n*SilniaRek2(n-1);
+Console.WriteLine($"Silnia rek: {string.Join(", ",Enumerable.Range(0,8).Select(i=>$"{i}!={SilniaRek2(i)}"))}   // O(n)");
+
+// Permutacje | O(n!)
+void Permutacje(int[] a, int start, List<string> wynik)
+{
+    if (start==a.Length){wynik.Add($"[{string.Join(",",a)}]");return;}
+    for(int i=start;i<a.Length;i++){(a[start],a[i])=(a[i],a[start]);Permutacje(a,start+1,wynik);(a[start],a[i])=(a[i],a[start]);}
+}
+var perms = new List<string>(); Permutacje(new[]{1,2,3},0,perms);
+Console.WriteLine($"Permutacje {{1,2,3}}: {string.Join(" ",perms)}   // O(n!)");
+
+// Podzbiory | O(2^n)
+void Podzbiory(int[] a, int idx, List<int> curr, List<string> wynik)
+{
+    wynik.Add($"{{{string.Join(",",curr)}}}");
+    for(int i=idx;i<a.Length;i++){curr.Add(a[i]);Podzbiory(a,i+1,curr,wynik);curr.RemoveAt(curr.Count-1);}
+}
+var subs = new List<string>(); Podzbiory(new[]{1,2,3},0,new List<int>(),subs);
+Console.WriteLine($"Podzbiory {{1,2,3}}: {string.Join(" ",subs)}   // O(2^n)");
+
+// Wieze Hanoi | O(2^n)
+Console.WriteLine("Hanoi (n=3):");
+void Hanoi(int n, string z, string do_, string przez)
+{
+    if(n==0)return;
+    Hanoi(n-1,z,przez,do_);
+    Console.WriteLine($"  krzazek {n}: {z} -> {do_}");
+    Hanoi(n-1,przez,do_,z);
+}
+Hanoi(3,"A","C","B");
+Console.WriteLine("   // O(2^n)");
